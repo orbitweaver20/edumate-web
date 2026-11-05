@@ -317,6 +317,17 @@ html[data-theme="dark"] .site-header.is-scrolled .navbar {
 }
 .icon-button:hover { color: var(--violet); border-color: var(--violet); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(91, 67, 214, 0.18); }
 
+.navbar .play-btn {
+    padding: 8px 18px;
+    font-size: 0.86rem;
+    min-height: 40px;
+    border-radius: var(--radius-pill);
+    box-shadow: 3px 3px 0 0 var(--violet);
+}
+.navbar .play-btn:hover {
+    box-shadow: 4px 4px 0 0 var(--coral);
+}
+
 .cssbuttons-io-button {
     position: relative;
     display: inline-flex; align-items: center; gap: 8px;
@@ -606,9 +617,15 @@ html[data-theme="dark"] .site-header.is-scrolled .navbar {
 }
 .typewriter-caret {
     display: inline-block;
-    margin-left: 2px;
+    margin-left: 3px;
+    width: 3px;
+    height: 0.88em;
+    background-color: var(--violet);
+    vertical-align: -0.06em;
+    border-radius: 2px;
     animation: caret-blink 0.9s steps(2) infinite;
-    color: var(--violet);
+    font-size: 0;
+    line-height: 0;
 }
 @keyframes caret-blink { 50% { opacity: 0; } }
 .hero-copy {
@@ -1751,7 +1768,7 @@ html[data-theme="dark"] .orb-grid { opacity: 0.18; }
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
-    margin-top: 36px;
+    margin-top: 20px;
 }
 .btn.primary {
     display: inline-flex;
@@ -1784,25 +1801,57 @@ html[data-theme="dark"] .orb-grid { opacity: 0.18; }
 .fh-stat {
     text-align: center;
 }
+.fh-stat-val {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 2px;
+}
 .fh-stat strong {
-    display: block;
+    display: inline;
     font-family: var(--font-display);
-    font-size: 3.2rem;
-    font-weight: 500;
+    font-size: 2.8rem;
+    font-weight: 600;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
+    line-height: 1;
 }
-.fh-stat span { font-size: 1.2rem; font-weight: 700; color: var(--violet); }
+.fh-stat span {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--violet);
+}
 .fh-stat em {
     display: block;
     font-style: normal;
     color: var(--muted);
-    font-size: 0.72rem;
+    font-size: 0.74rem;
+    margin-top: 6px;
+    white-space: nowrap;
 }
 .fh-divider {
     width: 1px;
-    height: 40px;
+    height: 42px;
     background: var(--line);
+}
+@media (max-width: 900px) {
+    .features-hero {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+}
+@media (max-width: 600px) {
+    .features-hero-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        padding: 18px 14px;
+    }
+    .features-hero-stats .fh-divider {
+        display: none;
+    }
+    .fh-stat strong {
+        font-size: 2.2rem;
+    }
 }
 .features-grid {
     display: grid;
@@ -5139,6 +5188,7 @@ html[data-theme="dark"] .btn.primary { background: var(--violet); color: var(--b
 
 /* Panels */
 .sw-panel { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.sw-panel[hidden] { display: none !important; }
 
 /* --- Flashcard panel --- */
 .sw-flashcard {
@@ -5447,7 +5497,7 @@ html[data-theme="dark"] .btn.primary { background: var(--violet); color: var(--b
 .hero {
     align-items: center;
     min-height: unset;
-    padding-top: 120px;
+    padding-top: clamp(175px, 14vw, 205px);
     padding-bottom: 60px;
 }
 
@@ -5456,7 +5506,7 @@ html[data-theme="dark"] .btn.primary { background: var(--violet); color: var(--b
     position: relative;
     /* give room for the chips that bleed outside */
     padding: 28px 32px;
-    margin: -28px -32px;
+    margin: 12px -32px -28px;
 }
 
 /* Shrink the widget itself */

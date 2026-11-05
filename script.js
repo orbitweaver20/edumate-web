@@ -1396,7 +1396,9 @@ if (heroSection && widgetData.length > 0) {
             tab.setAttribute('aria-selected', 'true');
             Object.entries(panels).forEach(([key, panel]) => {
                 if (!panel) return;
-                panel.hidden = key !== tab.dataset.swTab;
+                const isActive = key === tab.dataset.swTab;
+                panel.hidden = !isActive;
+                panel.style.display = isActive ? 'flex' : 'none';
             });
         });
     });
@@ -1552,6 +1554,7 @@ if (heroSection && widgetData.length > 0) {
                         quizNext.hidden = false;
                     }
                     spawnBurst(isCorrect ? '<i class="fa-solid fa-trophy" style="color:#f59e0b"></i>' : '<i class="fa-solid fa-dumbbell" style="color:#6366f1"></i>');
+                    if (isCorrect) bumpStat('swXpNum', 10);
                 });
                 quizOptions.appendChild(btn);
             });
@@ -1697,4 +1700,45 @@ if (heroSection && widgetData.length > 0) {
 
     // Bump cards counter when navigating flashcards
     fcNext && fcNext.addEventListener('click', () => bumpStat('swCardsNum', 1));
+})();
+
+// --- Features Hero counter animation ---
+(function() {
+    const counterEls = document.querySelectorAll('.features-hero-stats [data-counter]');
+    if (!counterEls.length) return;
+
+    let hasAnimated = false;
+    const animateCounters = () => {
+        if (hasAnimated) return;
+        hasAnimated = true;
+        counterEls.forEach(el => {
+            const target = parseInt(el.getAttribute('data-counter'), 10) || 0;
+            const duration = 1200;
+            const startTime = performance.now();
+            const step = (now) => {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+                el.textContent = Math.floor(ease * target);
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    el.textContent = target;
+                }
+            };
+            requestAnimationFrame(step);
+        });
+    };
+
+    const statsContainer = document.querySelector('.features-hero-stats');
+    if ('IntersectionObserver' in window && statsContainer) {
+        const obs = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                animateCounters();
+                obs.disconnect();
+            }
+        }, { threshold: 0.2 });
+        obs.observe(statsContainer);
+    } else {
+        animateCounters();
+    }
 })();

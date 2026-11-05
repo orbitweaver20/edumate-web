@@ -26,101 +26,9 @@ if (isset($_SESSION['user_id'])) {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600;700&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=contrast-2">
-    <link rel="stylesheet" href="assets/css/interface-refinement.css?v=1">
-    <style>
-        /* Homepage refinements: keep the existing EduMate palette and type system. */
-        .hero {
-            display: grid;
-            grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
-            align-items: center;
-            gap: clamp(2.5rem, 6vw, 6rem);
-            width: min(100% - 3rem, 1280px);
-            margin-inline: auto;
-            padding-block: clamp(3rem, 6vw, 5.5rem);
-        }
-        .hero-content { width: 100%; max-width: 660px; gap: 1.1rem; padding-top: 0; }
-        .hero .typewriter {
-            max-width: 16ch;
-            font-size: clamp(3rem, 5.5vw, 4.65rem);
-            line-height: 1.04;
-            letter-spacing: -.035em;
-            overflow-wrap: break-word;
-        }
-        .hero-copy { max-width: 52ch; font-size: clamp(1.02rem, 1.35vw, 1.18rem); line-height: 1.75; }
-        .study-tabs { display:flex; flex-wrap:wrap; gap:.55rem; }
-        .study-tab { min-height:42px; padding:.55rem .95rem; border:1px solid var(--line); border-radius:var(--radius-pill); background:var(--paper); color:var(--muted); font-size:.86rem; font-weight:600; }
-        .study-tab.active { background:var(--violet-text); border-color:var(--violet-text); color:var(--paper); }
-        .hero-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: .35rem; }
-        .hero-actions .play-btn { min-height: 50px; justify-content: center; }
-        .streak-row { margin-top:.25rem; }
-        .sw-wrapper { width: 100%; max-width: 610px; justify-self: end; }
-        .boards-section, .feature-band { width: min(100% - 3rem, 1280px); margin-inline: auto; }
-        .boards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
-        .board-card { display: flex; flex-direction: column; height: 100%; }
-        .board-card__foot { margin-top: auto; flex-wrap: wrap; gap: .75rem; }
-        .feature-band { padding-block: clamp(4rem, 8vw, 7rem); }
-        .features-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
-        .features-hero { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; margin-bottom:3rem; }
-        .features-hero-actions { margin-top: 1.5rem !important; }
-        .features-hero-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
-        .fh-divider { display: none; }
-        @media (prefers-reduced-motion: reduce) { .hero * { scroll-behavior:auto !important; } }
-        @media (max-width: 820px) {
-            .hero { grid-template-columns: minmax(0, 1fr); width: min(100% - 2rem, 760px); gap: 2.5rem; }
-            .hero-content { max-width: none; }
-            .hero .typewriter { max-width: 16ch; font-size: clamp(2.8rem, 9vw, 4.4rem); }
-            .sw-wrapper { justify-self: center; }
-            .boards-section, .feature-band { width: min(100% - 2rem, 760px); }
-            .features-hero { grid-template-columns:minmax(0,1fr); }
-            .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-        @media (max-width: 560px) {
-            .boards-grid, .features-grid, .features-hero-stats { grid-template-columns: minmax(0, 1fr); }
-            .hero-actions { align-items: stretch; }
-            .hero-actions .play-btn { width: 100%; }
-        }
-        /* Dose-inspired task grouping and Dusk-inspired restrained emphasis,
-           expressed through EduMate's existing palette and type. */
-        .hero { align-items: start; padding-block: clamp(3rem, 5vw, 4.5rem); }
-        .hero-content { padding-top: clamp(.5rem, 2vw, 1.5rem); }
-        .sw-wrapper { max-width: 660px; }
-        .sw-decor, .sw-dot, .sw-orb, .sw-topbar__avatars, .sw-topbar__badge, .sw-stats { display: none !important; }
-        .study-widget { border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow-soft); }
-        .study-widget:hover { transform:none; box-shadow: var(--shadow-soft); }
-        .sw-topbar { padding: 1.15rem 1.3rem; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
-        .sw-topbar__label { font-size: .95rem; }
-        .sw-tabs { justify-content: flex-start; gap:1rem; padding:0 1.1rem; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
-        .sw-tab { flex:0 0 auto; min-height:46px; padding-inline:.2rem; border-radius:0; border-bottom:2px solid transparent; }
-        .sw-tab:hover:not(.active) { transform:none; }
-        .sw-tab.active { color:var(--violet); background:transparent; border-bottom-color:var(--violet); transform:none; }
-        #studyWidget [hidden] { display:none !important; }
-        .sw-panel { padding: 1.25rem; }
-        .sw-quiz__session { display:flex; justify-content:space-between; gap:1rem; margin:0 0 .85rem; color:var(--muted); font-size:.82rem; font-weight:600; }
-        .sw-quiz__progress { height:5px; overflow:hidden; border-radius:var(--radius-pill); background:var(--line); margin-bottom:1.2rem; }
-        .sw-quiz__progress span { display:block; height:100%; border-radius:inherit; background:var(--violet); transition:transform .2s ease; transform-origin:left; }
-        .sw-quiz__q { font-size:1.15rem; line-height:1.45; }
-        .sw-quiz__options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
-        .sw-quiz__opt { min-height:48px; text-align:left; }
-        .sw-quiz__opt:focus-visible, .sw-tab:focus-visible, .sw-quiz__next:focus-visible, .sw-quiz__restart:focus-visible { outline:3px solid var(--violet); outline-offset:3px; }
-        .sw-quiz__feedback { margin-top:.9rem; }
-        .sw-quiz__next, .sw-quiz__restart { margin-top:.9rem; }
-        .sw-quiz__complete { padding:1.2rem; border:1px solid var(--line); border-radius:16px; background:var(--bg-2); color:var(--ink); }
-        .sw-quiz__complete strong { display:block; margin-bottom:.4rem; font-size:1.2rem; }
-        .boards-grid { align-items:stretch; }
-        .board-card { border:1px solid var(--line); box-shadow:var(--shadow-soft); }
-        .features-hero { padding-block:2rem; border-block:1px solid var(--line); }
-        .features-hero-actions { margin-top:1.5rem !important; }
-        @media (max-width: 560px) {
-            .sw-panel { padding:1rem; }
-            .sw-quiz__options { grid-template-columns:minmax(0,1fr); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .sw-quiz__progress span { transition:none; }
-        }
-    </style>
+    <link rel="stylesheet" href="style.css?v=fresh-nav-3">
 </head>
-<body class="homepage">
+<body>
     <!-- Page loader -->
     <div class="page-loader" id="pageLoader" aria-hidden="true">
         <div class="page-loader-inner">
@@ -169,7 +77,6 @@ if (isset($_SESSION['user_id'])) {
             <div class="nav-links">
                 <a href="#boards">Boards</a>
                 <a href="#features">Features</a>
-                <a href="#faq">FAQs</a>
                 <a href="#faq">FAQ</a>
             </div>
             <div class="icon-links">
@@ -200,7 +107,6 @@ if (isset($_SESSION['user_id'])) {
         <nav class="mobile-drawer-links">
             <a href="#boards"><i class="fa-solid fa-graduation-cap"></i> Boards</a>
             <a href="#features"><i class="fa-solid fa-wand-magic-sparkles"></i> Features</a>
-            <a href="#faq"><i class="fa-solid fa-circle-question" aria-hidden="true"></i> Browse FAQs</a>
             <a href="#faq"><i class="fa-solid fa-circle-question"></i> FAQ</a>
         </nav>
         <div class="mobile-drawer-actions">
@@ -220,9 +126,9 @@ if (isset($_SESSION['user_id'])) {
                 <p class="eyebrow"><i class="fa-solid fa-book-bookmark"></i> Study smarter, together</p>
                 <h1 class="typewriter">
                     Master every board,<br>
-                    <span class="typewriter-text"></span><span class="typewriter-caret">▌</span>
+                    <span class="typewriter-text"></span><span class="typewriter-caret" aria-hidden="true">|</span>
                 </h1>
-                <p class="hero-copy"><strong>EduMate</strong> turns your notes into flashcards, brings classmates together in study rooms, and helps you stay focused. Made for students across India’s major school boards.</p>
+                <p class="hero-copy"><strong>EduMate</strong> turns your notes into playful flashcards, hosts group study rooms, and keeps you on track with a tiny pomodoro timer that doesn't yell at you. Built for students across all major Indian boards.</p>
                 <div class="study-tabs">
                     <button class="study-tab active" type="button"><i class="fa-solid fa-layer-group"></i> Flashcards</button>
                     <button class="study-tab" type="button"><i class="fa-solid fa-headphones"></i> Study Rooms</button>
@@ -232,24 +138,51 @@ if (isset($_SESSION['user_id'])) {
                     <a href="register.php" class="play-btn play-btn--coral"><i class="fa-solid fa-rocket"></i><span>Start studying free</span></a>
                     <a href="#features" class="play-btn play-btn--ghost"><i class="fa-solid fa-circle-play"></i><span>See how it works</span></a>
                 </div>
+                <div class="streak-row">
+                    <span class="is-fire" title="Mon"></span><span class="is-fire" title="Tue"></span><span class="is-fire" title="Wed"></span><span class="is-fire" title="Thu"></span><span class="is-on" title="Today"></span><span title="Sat"></span><span title="Sun"></span>
+                    <em style="font-style:normal; color:var(--muted); font-size:0.78rem; font-weight:600; margin-left:6px;">5 day streak <i class="fa-solid fa-fire" style="color:var(--coral);"></i></em>
+                </div>
             </div>
             <!-- Study Widget -->
             <div class="sw-wrapper">
+                <div class="sw-decor sw-decor--tl" aria-hidden="true"><span><i class="fa-solid fa-book" style="color:var(--sky, #0ea5e9);"></i></span> CBSE</div>
+                <div class="sw-decor sw-decor--tr" aria-hidden="true"><span><i class="fa-solid fa-fire" style="color:var(--coral);"></i></span> 5-day streak</div>
+                <div class="sw-decor sw-decor--bl" aria-hidden="true"><span><i class="fa-solid fa-star" style="color:var(--amber);"></i></span> 1,240 XP</div>
+                <div class="sw-decor sw-decor--br" aria-hidden="true"><span><i class="fa-solid fa-stopwatch" style="color:var(--teal);"></i></span> Focus mode</div>
+                <div class="sw-decor sw-decor--mid-l" aria-hidden="true"><span><i class="fa-solid fa-pen-nib" style="color:var(--violet);"></i></span> Quiz time!</div>
+                <div class="sw-decor sw-decor--mid-r" aria-hidden="true"><span><i class="fa-solid fa-lightbulb" style="color:var(--green);"></i></span> New card</div>
+                <span class="sw-dot sw-dot--1"></span>
+                <span class="sw-dot sw-dot--2"></span>
+                <span class="sw-dot sw-dot--3"></span>
+                <span class="sw-dot sw-dot--4"></span>
+
                 <div class="study-widget" id="studyWidget" aria-label="Interactive study dashboard">
+                    <span class="sw-orb sw-orb--violet"></span>
+                    <span class="sw-orb sw-orb--coral"></span>
+                    <span class="sw-orb sw-orb--teal"></span>
+
                     <div class="sw-topbar">
                         <div class="sw-topbar__left">
-                            <span class="sw-topbar__label">Try a quick question</span>
+                            <span class="sw-live-dot"></span>
+                            <span class="sw-topbar__label">EduMate Study Room</span>
                         </div>
+                        <div class="sw-topbar__avatars">
+                            <span class="sw-av" style="background:var(--violet);">A</span>
+                            <span class="sw-av" style="background:var(--coral);">M</span>
+                            <span class="sw-av" style="background:var(--teal);">R</span>
+                            <span class="sw-av sw-av--more">+9</span>
+                        </div>
+                        <span class="sw-topbar__badge"><i class="fa-solid fa-circle-dot"></i> 12 online</span>
                     </div>
 
                     <div class="sw-tabs" role="tablist">
-                        <button class="sw-tab active" data-sw-tab="quiz" id="swTabQuiz" aria-controls="sw-panel-quiz" role="tab" aria-selected="true"><i class="fa-solid fa-brain" aria-hidden="true"></i> Questions</button>
-                        <button class="sw-tab" data-sw-tab="flashcard" id="swTabFlashcard" aria-controls="sw-panel-flashcard" role="tab" aria-selected="false"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Flashcards</button>
+                        <button class="sw-tab active" data-sw-tab="flashcard" id="swTabFlashcard" aria-controls="sw-panel-flashcard" role="tab" aria-selected="true"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Flashcard</button>
+                        <button class="sw-tab" data-sw-tab="quiz" id="swTabQuiz" aria-controls="sw-panel-quiz" role="tab" aria-selected="false"><i class="fa-solid fa-brain" aria-hidden="true"></i> Quiz</button>
                         <button class="sw-tab" data-sw-tab="focus" id="swTabFocus" aria-controls="sw-panel-focus" role="tab" aria-selected="false"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Focus</button>
                     </div>
 
                     <!-- Flashcard Panel -->
-                    <div class="sw-panel" id="sw-panel-flashcard" role="tabpanel" aria-labelledby="swTabFlashcard" hidden>
+                    <div class="sw-panel" id="sw-panel-flashcard" role="tabpanel" aria-labelledby="swTabFlashcard">
                         <div class="sw-flashcard" id="swFlashcard" tabindex="0" aria-label="Flip flashcard">
                             <div class="sw-flashcard__inner">
                                 <div class="sw-flashcard__face sw-flashcard__face--front">
@@ -275,9 +208,9 @@ if (isset($_SESSION['user_id'])) {
                     </div>
 
                     <!-- Quiz Panel -->
-                    <div class="sw-panel" id="sw-panel-quiz" role="tabpanel" aria-labelledby="swTabQuiz">
-                        <div class="sw-quiz__session"><span id="swQuizCount">Question 1 of 3</span><span id="swQuizScore">0 correct</span></div>
-                        <div class="sw-quiz__progress" id="swQuizProgress" role="progressbar" aria-label="Question session progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1"><span id="swQuizProgressBar" style="transform:scaleX(.3333)"></span></div>
+                    <div class="sw-panel" id="sw-panel-quiz" role="tabpanel" aria-labelledby="swTabQuiz" hidden>
+                        <div class="sw-quiz__session" style="display:flex; justify-content:space-between; gap:1rem; margin-bottom:0.75rem; color:var(--muted); font-size:0.82rem; font-weight:600;"><span id="swQuizCount">Question 1 of 3</span><span id="swQuizScore">0 correct</span></div>
+                        <div class="sw-quiz__progress" id="swQuizProgress" role="progressbar" aria-label="Question session progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1" style="height:6px; overflow:hidden; border-radius:999px; background:var(--line); margin-bottom:1rem;"><span id="swQuizProgressBar" style="display:block; height:100%; border-radius:inherit; background:var(--violet); transition:transform .2s ease; transform-origin:left; transform:scaleX(.3333)"></span></div>
                         <p class="sw-quiz__q" id="swQuizQ">Which board follows the NCERT syllabus?</p>
                         <div class="sw-quiz__options" id="swQuizOptions">
                             <button class="sw-quiz__opt" data-correct="false">ICSE</button>
@@ -287,8 +220,8 @@ if (isset($_SESSION['user_id'])) {
                         </div>
                         <div class="sw-quiz__feedback" id="swQuizFeedback" hidden></div>
                         <button class="sw-quiz__next play-btn play-btn--ghost" id="swQuizNext" hidden>Next Question <i class="fa-solid fa-arrow-right"></i></button>
-                        <div class="sw-quiz__complete" id="swQuizComplete" hidden aria-live="polite"><strong>Session complete</strong><span id="swQuizResult"></span></div>
-                        <button class="sw-quiz__restart play-btn play-btn--ghost" id="swQuizRestart" hidden>Try again</button>
+                        <div class="sw-quiz__complete" id="swQuizComplete" hidden aria-live="polite" style="padding:1.2rem; border:1.5px solid var(--line); border-radius:16px; background:var(--bg); color:var(--ink); text-align:center;"><strong style="display:block; margin-bottom:.4rem; font-size:1.15rem;">Session complete 🎉</strong><span id="swQuizResult"></span></div>
+                        <button class="sw-quiz__restart play-btn play-btn--ghost" id="swQuizRestart" hidden style="margin-top:0.8rem; width:100%;">Try again</button>
                     </div>
 
                     <!-- Focus Panel -->
@@ -310,6 +243,25 @@ if (isset($_SESSION['user_id'])) {
                         <div class="sw-pom-sessions">
                             <span id="swPomSessionDots"></span>
                             <em>Session <span id="swPomSessionNum">1</span> of 4</em>
+                        </div>
+                    </div>
+
+                    <!-- Bottom stats -->
+                    <div class="sw-stats">
+                        <div class="sw-stat">
+                            <span class="sw-stat__emoji" style="color:var(--coral);"><i class="fa-solid fa-fire"></i></span>
+                            <strong class="sw-stat__num" id="swStreakNum">5</strong>
+                            <span class="sw-stat__label">day streak</span>
+                        </div>
+                        <div class="sw-stat">
+                            <span class="sw-stat__emoji" style="color:var(--amber);"><i class="fa-solid fa-star"></i></span>
+                            <strong class="sw-stat__num" id="swXpNum">1240</strong>
+                            <span class="sw-stat__label">XP earned</span>
+                        </div>
+                        <div class="sw-stat">
+                            <span class="sw-stat__emoji" style="color:var(--teal);"><i class="fa-solid fa-book-open"></i></span>
+                            <strong class="sw-stat__num" id="swCardsNum">48</strong>
+                            <span class="sw-stat__label">cards done</span>
                         </div>
                     </div>
 
@@ -427,16 +379,19 @@ if (isset($_SESSION['user_id'])) {
                     <p class="eyebrow">Features</p>
                     <h2>Everything a modern study platform needs.</h2>
                     <p class="section-sub">From flashcards to focus timers, EduMate bundles the essentials every student and study group relies on — built on a foundation of trust.</p>
-                    <div class="features-hero-actions" style="margin-top: 3rem;">
+                    <div class="features-hero-actions">
                         <a href="register.php" class="btn primary"><i class="fa-solid fa-rocket"></i> Start free</a>
                         <a href="#boards" class="btn secondary"><i class="fa-solid fa-graduation-cap"></i> Browse boards</a>
                     </div>
                 </div>
-                <div class="features-hero-stats" aria-label="Study tools">
-                    <div class="fh-stat"><strong><i class="fa-solid fa-layer-group" aria-hidden="true"></i></strong><em>Flashcards</em></div>
-                    <div class="fh-stat"><strong><i class="fa-solid fa-stopwatch" aria-hidden="true"></i></strong><em>Focus sessions</em></div>
-                    <div class="fh-stat"><strong><i class="fa-solid fa-users" aria-hidden="true"></i></strong><em>Group study</em></div>
-                    <div class="fh-stat"><strong><i class="fa-solid fa-note-sticky" aria-hidden="true"></i></strong><em>Shared notes</em></div>
+                <div class="features-hero-stats" aria-label="Platform study metrics">
+                    <div class="fh-stat"><div class="fh-stat-val"><strong data-counter="4">4</strong><span>K+</span></div><em>Active Learners</em></div>
+                    <div class="fh-divider" aria-hidden="true"></div>
+                    <div class="fh-stat"><div class="fh-stat-val"><strong data-counter="120">120</strong><span>+</span></div><em>Curated Decks</em></div>
+                    <div class="fh-divider" aria-hidden="true"></div>
+                    <div class="fh-stat"><div class="fh-stat-val"><strong data-counter="99">99</strong><span>%</span></div><em>Completion Rate</em></div>
+                    <div class="fh-divider" aria-hidden="true"></div>
+                    <div class="fh-stat"><div class="fh-stat-val"><strong data-counter="35">35</strong><span>K+</span></div><em>Hours of Focus</em></div>
                 </div>
             </div>
 
@@ -560,6 +515,6 @@ if (isset($_SESSION['user_id'])) {
 
     <button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="Scroll to top"><span class="scroll-top-icon"><i class="fa-solid fa-arrow-up"></i></span></button>
 
-    <script src="script.js?v=question-session-1"></script>
+    <script src="script.js?v=widget-fix-5"></script>
 </body>
 </html>
