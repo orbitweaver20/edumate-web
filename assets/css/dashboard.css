@@ -1686,18 +1686,22 @@ body[data-role="student"][data-page] .student-revision-panel { border-left: 4px 
 }
 
 /* Contrast-safe accents for the student and teacher workspaces. */
-body[data-role="student"][data-page] a,
-body[data-role="teacher"][data-page] a { color: #5639c4; }
-body[data-role="student"][data-page] a:hover,
-body[data-role="teacher"][data-page] a:hover { color: #432b9e; }
+body[data-role="student"][data-page] a:not(.btn):not(.nav-item):not(.brand):not(.icon-btn):not(.profile-chip),
+body[data-role="teacher"][data-page] a:not(.btn):not(.nav-item):not(.brand):not(.icon-btn):not(.profile-chip) { color: #5639c4; }
+body[data-role="student"][data-page] a:not(.btn):not(.nav-item):not(.brand):not(.icon-btn):not(.profile-chip):hover,
+body[data-role="teacher"][data-page] a:not(.btn):not(.nav-item):not(.brand):not(.icon-btn):not(.profile-chip):hover { color: #432b9e; }
 body[data-role="student"][data-page] .btn-primary,
-body[data-role="teacher"][data-page] .btn-primary { background: #5d43c9; color: #fff; }
+body[data-role="teacher"][data-page] .btn-primary,
+body[data-role="student"][data-page] .btn-primary:hover,
+body[data-role="teacher"][data-page] .btn-primary:hover { background: #5d43c9; color: #fff; }
+body[data-role="student"][data-page] .btn-primary:hover,
+body[data-role="teacher"][data-page] .btn-primary:hover { background: #4e35b5; }
 body[data-role="student"][data-page] .btn,
 body[data-role="teacher"][data-page] .btn { min-height: 44px; }
-html[data-theme="dark"] body[data-role="student"][data-page] a,
-html[data-theme="dark"] body[data-role="teacher"][data-page] a { color: #d3c4ff; }
-html[data-theme="dark"] body[data-role="student"][data-page] a:hover,
-html[data-theme="dark"] body[data-role="teacher"][data-page] a:hover { color: #ffffff; }
+html[data-theme="dark"] body[data-role="student"][data-page] a:not(.btn):not(.nav-item):not(.brand):not(.icon-btn):not(.profile-chip),
+html[data-theme="dark"] body[data-role="teacher"][data-page] a:not(.btn):not(.nav-item):not(.brand):not(.icon-btn):not(.profile-chip) { color: #d3c4ff; }
+html[data-theme="dark"] body[data-role="student"][data-page] a:not(.btn):not(.nav-item):not(.brand):not(.icon-btn):not(.profile-chip):hover,
+html[data-theme="dark"] body[data-role="teacher"][data-page] a:not(.btn):not(.nav-item):not(.brand):not(.icon-btn):not(.profile-chip):hover { color: #ffffff; }
 
 /* Role dashboard refinements adapted from Dose's information grouping and
    Dusk's restrained, ruled lists; all surfaces use EduMate's existing tokens. */
@@ -1859,7 +1863,9 @@ body[data-role="teacher"][data-page] .sidebar .nav-item.active {
     body[data-role="teacher"][data-page="overview"] .card:last-child { border-bottom: 0; }
 }
 html[data-theme="dark"] body[data-role="student"][data-page] .btn-primary,
-html[data-theme="dark"] body[data-role="teacher"][data-page] .btn-primary { background: var(--gradient-primary); color: var(--icon-on-accent); }
+html[data-theme="dark"] body[data-role="teacher"][data-page] .btn-primary,
+html[data-theme="dark"] body[data-role="student"][data-page] .btn-primary:hover,
+html[data-theme="dark"] body[data-role="teacher"][data-page] .btn-primary:hover { background: var(--gradient-primary); color: var(--icon-on-accent); }
 html, body {
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
     background: var(--bg-secondary);
@@ -1873,8 +1879,9 @@ h1, h2, h3, h4, h5, h6 {
     font-weight: 700;
     color: var(--text-primary);
 }
-a { color: #5639c4; text-decoration: none; }
-a:hover { color: #432b9e; }
+a { text-decoration: none; }
+a:not(.btn):not(.nav-item):not(.brand):not(.icon-btn):not(.profile-chip) { color: #5639c4; }
+a:not(.btn):not(.nav-item):not(.brand):not(.icon-btn):not(.profile-chip):hover { color: #432b9e; }
 img { max-width: 100%; display: block; }
 
 /* ============================================
