@@ -1,6 +1,6 @@
 <?php
 /**
- * EduMate - Google OAuth 2.0 Callback Handler
+ * EduMate - OAuth 2.0 Callback Handler (Google & Microsoft)
  *
  * 1. Exchanges Google authorization code for access token.
  * 2. Fetches verified user profile (email, name, picture).
@@ -18,6 +18,11 @@ if (is_logged_in()) {
     header('Location: ' . role_redirect($_SESSION['user']['role']));
     exit;
 }
+
+$oauthProvider = in_array(($_SESSION['oauth_provider'] ?? $_GET['provider'] ?? $_SESSION['pending_google_user']['provider'] ?? 'google'), ['google', 'microsoft'], true)
+    ? (string)($_SESSION['oauth_provider'] ?? $_GET['provider'] ?? $_SESSION['pending_google_user']['provider'] ?? 'google')
+    : 'google';
+$providerName = ($oauthProvider === 'microsoft') ? 'Microsoft' : 'Google';
 
 // -------------------------------------------------------------
 // POST HANDLER: Complete registration with chosen role
@@ -93,7 +98,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['complete_google_signu
 
         login_user($user, false);
         unset($_SESSION['pending_google_user'], $_SESSION['oauth_role']);
-        flash_set('success', 'Successfully registered with Google as a ' . ucfirst($role) . '! Welcome, ' . htmlspecialchars($fullName) . '.');
+        $regProviderName = (($pending['provider'] ?? $oauthProvider) === 'microsoft') ? 'Microsoft' : 'Google';
+        flash_set('success', 'Successfully registered with ' . $regProviderName . ' as a ' . ucfirst($role) . '! Welcome, ' . htmlspecialchars($fullName) . '.');
         header('Location: ' . role_redirect($role));
         exit;
     } catch (Throwable $e) {
@@ -109,7 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['complete_google_signu
 // -------------------------------------------------------------
 if (!empty($_GET['error'])) {
     $errorMsg = htmlspecialchars((string)$_GET['error']);
-    flash_set('error', 'Google sign-in was cancelled or encountered an error: ' . $errorMsg);
+    flash_set('error', $providerName . ' sign-in was cancelled or encountered an error: ' . $errorMsg);
     header('Location: login.php');
     exit;
 }
@@ -119,7 +125,7 @@ $state = trim((string)($_GET['state'] ?? ''));
 
 // If no code and no pending session, return to login
 if ($code === '' && empty($_SESSION['pending_google_user'])) {
-    flash_set('error', 'Authorization code not provided by Google.');
+    flash_set('error', 'Authorization code not provided by ' . $providerName . '.');
     header('Location: login.php');
     exit;
 }
@@ -144,11 +150,14 @@ if ($code !== '') {
     } elseif (file_exists(__DIR__ . '/config/oauth.example.php')) {
         $oauthConfig = require __DIR__ . '/config/oauth.example.php';
     }
-    $googleConfig = $oauthConfig['google'] ?? [];
+    $providerConfig = $oauthConfig[$oauthProvider] ?? [];
 
-    $clientId = trim((string)($googleConfig['client_id'] ?? getenv('GOOGLE_CLIENT_ID') ?: ''));
-    $clientSecret = trim((string)($googleConfig['client_secret'] ?? getenv('GOOGLE_CLIENT_SECRET') ?: ''));
-    $redirectUri = $_SESSION['oauth_redirect_uri'] ?? ($googleConfig['redirect_uri'] ?? 'http://localhost/WEBPAGE/eduMate/oauth2callback.php');
+    $clientId = trim((string)($providerConfig['client_id'] ?? getenv($oauthProvider === 'microsoft' ? 'MICROSOFT_CLIENT_ID' : 'GOOGLE_CLIENT_ID') ?: ''));
+    $clientSecret = trim((string)($providerConfig['client_secret'] ?? getenv($oauthProvider === 'microsoft' ? 'MICROSOFT_CLIENT_SECRET' : 'GOOGLE_CLIENT_SECRET') ?: ''));
+    $defaultRedirect = ($oauthProvider === 'microsoft')
+        ? 'http://localhost/WEBPAGE/eduMate/oauth.php?provider=microsoft'
+        : 'http://localhost/WEBPAGE/eduMate/oauth2callback.php';
+    $redirectUri = $_SESSION['oauth_redirect_uri'] ?? ($providerConfig['redirect_uri'] ?? $defaultRedirect);
 
     if ($clientId === '' || $clientSecret === '') {
         flash_set('error', 'OAuth client credentials are not configured.');
@@ -157,14 +166,30 @@ if ($code !== '') {
     }
 
     // Exchange authorization code for access token via cURL
-    $tokenUrl = 'https://oauth2.googleapis.com/token';
-    $postData = [
-        'code'          => $code,
-        'client_id'     => $clientId,
-        'client_secret' => $clientSecret,
-        'redirect_uri'  => $redirectUri,
-        'grant_type'    => 'authorization_code',
-    ];
+    if ($oauthProvider === 'microsoft') {
+        $tenant = trim((string)($_SESSION['oauth_tenant'] ?? $providerConfig['tenant'] ?? getenv('MICROSOFT_TENANT_ID') ?: 'common'));
+        if ($tenant === '') {
+            $tenant = 'common';
+        }
+        $tokenUrl = 'https://login.microsoftonline.com/' . rawurlencode($tenant) . '/oauth2/v2.0/token';
+        $postData = [
+            'code'          => $code,
+            'client_id'     => $clientId,
+            'client_secret' => $clientSecret,
+            'redirect_uri'  => $redirectUri,
+            'grant_type'    => 'authorization_code',
+            'scope'         => 'openid profile email User.Read',
+        ];
+    } else {
+        $tokenUrl = 'https://oauth2.googleapis.com/token';
+        $postData = [
+            'code'          => $code,
+            'client_id'     => $clientId,
+            'client_secret' => $clientSecret,
+            'redirect_uri'  => $redirectUri,
+            'grant_type'    => 'authorization_code',
+        ];
+    }
 
     $ch = curl_init();
     curl_setopt_array($ch, [
@@ -184,10 +209,10 @@ if ($code !== '') {
     curl_close($ch);
 
     if ($response === false || $httpCode !== 200) {
-        error_log('Google token exchange error (HTTP ' . $httpCode . '): ' . $curlError . ' Response: ' . $response);
+        error_log($providerName . ' token exchange error (HTTP ' . $httpCode . '): ' . $curlError . ' Response: ' . $response);
         $decoded = json_decode((string)$response, true);
         $errDesc = $decoded['error_description'] ?? $decoded['error'] ?? 'Could not exchange authorization code.';
-        flash_set('error', 'Google authentication failed: ' . htmlspecialchars($errDesc));
+        flash_set('error', $providerName . ' authentication failed: ' . htmlspecialchars($errDesc));
         header('Location: login.php');
         exit;
     }
@@ -196,13 +221,15 @@ if ($code !== '') {
     $accessToken = $tokenData['access_token'] ?? '';
 
     if (empty($accessToken)) {
-        flash_set('error', 'Failed to retrieve access token from Google.');
+        flash_set('error', 'Failed to retrieve access token from ' . $providerName . '.');
         header('Location: login.php');
         exit;
     }
 
-    // Fetch Google User Profile
-    $userInfoUrl = 'https://www.googleapis.com/oauth2/v3/userinfo';
+    // Fetch User Profile
+    $userInfoUrl = ($oauthProvider === 'microsoft')
+        ? 'https://graph.microsoft.com/v1.0/me'
+        : 'https://www.googleapis.com/oauth2/v3/userinfo';
     $ch = curl_init();
     curl_setopt_array($ch, [
         CURLOPT_URL            => $userInfoUrl,
@@ -218,18 +245,24 @@ if ($code !== '') {
     curl_close($ch);
 
     if ($userResponse === false || $userHttpCode !== 200) {
-        flash_set('error', 'Failed to retrieve user profile from Google.');
+        flash_set('error', 'Failed to retrieve user profile from ' . $providerName . '.');
         header('Location: login.php');
         exit;
     }
 
     $profile = json_decode((string)$userResponse, true);
-    $email = trim((string)($profile['email'] ?? ''));
-    $fullName = trim((string)($profile['name'] ?? ''));
-    $avatar = trim((string)($profile['picture'] ?? ''));
+    if ($oauthProvider === 'microsoft') {
+        $email = trim((string)($profile['mail'] ?? $profile['userPrincipalName'] ?? ''));
+        $fullName = trim((string)($profile['displayName'] ?? ''));
+        $avatar = '';
+    } else {
+        $email = trim((string)($profile['email'] ?? ''));
+        $fullName = trim((string)($profile['name'] ?? ''));
+        $avatar = trim((string)($profile['picture'] ?? ''));
+    }
 
     if ($email === '') {
-        flash_set('error', 'Google did not provide an email address.');
+        flash_set('error', $providerName . ' did not provide an email address.');
         header('Location: login.php');
         exit;
     }
@@ -259,7 +292,7 @@ if ($code !== '') {
                 } catch (Throwable $e) {}
             }
             login_user($existing, false);
-            flash_set('success', 'Successfully signed in with Google! Welcome back, ' . htmlspecialchars($existing['full_name']) . '.');
+            flash_set('success', 'Successfully signed in with ' . $providerName . '! Welcome back, ' . htmlspecialchars($existing['full_name']) . '.');
             header('Location: ' . role_redirect((string)$existing['role']));
             exit;
         }
@@ -272,6 +305,7 @@ if ($code !== '') {
         'email'     => $email,
         'full_name' => $fullName,
         'avatar'    => $avatar,
+        'provider'  => $oauthProvider,
     ];
 }
 
@@ -426,7 +460,11 @@ $boards = get_all_boards();
                 <?php if (!empty($pending['avatar'])): ?>
                     <img src="<?php echo htmlspecialchars($pending['avatar']); ?>" class="google-avatar" alt="Avatar">
                 <?php else: ?>
+                    <?php if (($pending['provider'] ?? 'google') === 'microsoft'): ?>
+                    <i class="fa-brands fa-microsoft" style="color: #00A4EF;"></i>
+                <?php else: ?>
                     <i class="fa-brands fa-google" style="color: #4285F4;"></i>
+                <?php endif; ?>
                 <?php endif; ?>
                 <span>Signing up as <strong><?php echo htmlspecialchars($pending['full_name']); ?></strong></span>
             </div>

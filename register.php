@@ -135,7 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/auth.css?v=9">
+    <link rel="stylesheet" href="assets/css/auth.css?v=10">
     <link rel="stylesheet" href="assets/css/custom-select.css?v=1">
     <link rel="stylesheet" href="assets/css/theme-switch.css?v=6">
 </head>
@@ -379,11 +379,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </svg>
                         <span>Google</span>
                     </a>
-                    <a href="oauth.php?provider=facebook&action=register&role=<?php echo urlencode($role); ?>" class="btn-social btn-facebook" id="btn-oauth-facebook" aria-label="Sign up with Facebook">
+                    <a href="oauth.php?provider=microsoft&action=register&role=<?php echo urlencode($role); ?>" class="btn-social btn-microsoft" id="btn-oauth-microsoft" aria-label="Sign up with Microsoft">
                         <svg class="social-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                            <path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                            <rect x="1" y="1" width="10" height="10" fill="#F25022"/>
+                            <rect x="13" y="1" width="10" height="10" fill="#7FBA00"/>
+                            <rect x="1" y="13" width="10" height="10" fill="#00A4EF"/>
+                            <rect x="13" y="13" width="10" height="10" fill="#FFB900"/>
                         </svg>
-                        <span>Facebook</span>
+                        <span>Microsoft</span>
                     </a>
                 </div>
 
@@ -452,7 +455,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Dynamically sync chosen role with OAuth buttons
         function updateOAuthRoleLinks() {
             var selectedRole = (roleTeacher && roleTeacher.checked) ? 'teacher' : 'student';
-            document.querySelectorAll('#btn-oauth-google, #btn-oauth-facebook').forEach(function (btn) {
+            document.querySelectorAll('#btn-oauth-google, #btn-oauth-microsoft').forEach(function (btn) {
                 var url = new URL(btn.href, window.location.origin);
                 url.searchParams.set('role', selectedRole);
                 btn.href = url.pathname + url.search;

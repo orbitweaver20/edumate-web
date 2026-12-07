@@ -384,8 +384,8 @@ a:hover { color: var(--gradient-secondary); }
 .btn-social.btn-google:hover {
     background: #ffffff;
 }
-.btn-social.btn-facebook:hover {
-    background: #f4f8ff;
+.btn-social.btn-microsoft:hover {
+    background: #f4f9ff;
 }
 
 html[data-theme="dark"] .btn-social {
@@ -403,8 +403,8 @@ html[data-theme="dark"] .btn-social:hover {
 html[data-theme="dark"] .btn-social.btn-google:hover {
     background: rgba(255, 255, 255, 0.1);
 }
-html[data-theme="dark"] .btn-social.btn-facebook:hover {
-    background: rgba(24, 119, 242, 0.15);
+html[data-theme="dark"] .btn-social.btn-microsoft:hover {
+    background: rgba(0, 164, 239, 0.14);
 }
 
 /* ============================================

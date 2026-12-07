@@ -1,6 +1,6 @@
 <?php
 /**
- * EduMate - OAuth Handler (Google & Facebook)
+ * EduMate - OAuth Handler (Google & Microsoft)
  * 
  * Supports both live OAuth 2.0 flows and fallback simulation
  * when credentials are not yet configured.
@@ -17,7 +17,7 @@ if (is_logged_in()) {
 }
 
 $provider = strtolower(trim((string)($_GET['provider'] ?? 'google')));
-if (!in_array($provider, ['google', 'facebook'], true)) {
+if (!in_array($provider, ['google', 'microsoft'], true)) {
     header('Location: login.php');
     exit;
 }
@@ -36,8 +36,12 @@ if (file_exists(__DIR__ . '/config/oauth.local.php')) {
 }
 $providerConfig = $oauthConfig[$provider] ?? [];
 
-$clientId = trim((string)($provider === 'google' ? ($providerConfig['client_id'] ?? getenv('GOOGLE_CLIENT_ID') ?: '') : ($providerConfig['app_id'] ?? getenv('FB_APP_ID') ?: '')));
-$clientSecret = trim((string)($provider === 'google' ? ($providerConfig['client_secret'] ?? getenv('GOOGLE_CLIENT_SECRET') ?: '') : ($providerConfig['app_secret'] ?? getenv('FB_APP_SECRET') ?: '')));
+$clientId = trim((string)($provider === 'google'
+    ? ($providerConfig['client_id'] ?? getenv('GOOGLE_CLIENT_ID') ?: '')
+    : ($providerConfig['client_id'] ?? getenv('MICROSOFT_CLIENT_ID') ?: '')));
+$clientSecret = trim((string)($provider === 'google'
+    ? ($providerConfig['client_secret'] ?? getenv('GOOGLE_CLIENT_SECRET') ?: '')
+    : ($providerConfig['client_secret'] ?? getenv('MICROSOFT_CLIENT_SECRET') ?: '')));
 
 // Helper: Handle final user authentication and database persistence
 function completeOAuthLogin(string $email, string $fullName, string $role, ?string $avatar, string $provider): void
@@ -93,7 +97,7 @@ function completeOAuthLogin(string $email, string $fullName, string $role, ?stri
         }
 
         login_user($user, false);
-        $providerName = ($provider === 'google') ? 'Google' : 'Facebook';
+        $providerName = ($provider === 'google') ? 'Google' : 'Microsoft';
         flash_set('success', 'Successfully signed in with ' . $providerName . '! Welcome, ' . htmlspecialchars($user['full_name']) . '.');
         header('Location: ' . role_redirect((string)$user['role']));
         exit;
@@ -108,11 +112,10 @@ function completeOAuthLogin(string $email, string $fullName, string $role, ?stri
 // -------------------------------------------------------------
 // 1. LIVE OAUTH: Handle Callback if "code" query param is set
 // -------------------------------------------------------------
-if (!empty($_GET['code'])) {
-    if ($provider === 'google') {
-        require __DIR__ . '/oauth2callback.php';
-        exit;
-    }
+if (!empty($_GET['code']) || !empty($_GET['error'])) {
+    $_SESSION['oauth_provider'] = $provider;
+    require __DIR__ . '/oauth2callback.php';
+    exit;
 }
 
 // -------------------------------------------------------------
@@ -137,12 +140,20 @@ if ($clientId !== '' && $clientSecret !== '' && !isset($_GET['demo'])) {
         ]);
         header("Location: $authUrl");
         exit;
-    } elseif ($provider === 'facebook') {
-        $authUrl = "https://www.facebook.com/v18.0/dialog/oauth?" . http_build_query([
+    } elseif ($provider === 'microsoft') {
+        $tenant = trim((string)($providerConfig['tenant'] ?? getenv('MICROSOFT_TENANT_ID') ?: 'common'));
+        if ($tenant === '') {
+            $tenant = 'common';
+        }
+        $_SESSION['oauth_tenant'] = $tenant;
+        $authUrl = 'https://login.microsoftonline.com/' . rawurlencode($tenant) . '/oauth2/v2.0/authorize?' . http_build_query([
             'client_id'     => $clientId,
             'redirect_uri'  => $redirectUri,
+            'response_type' => 'code',
+            'response_mode' => 'query',
+            'scope'         => 'openid profile email User.Read',
             'state'         => $state,
-            'scope'         => 'email,public_profile',
+            'prompt'        => 'select_account',
         ]);
         header("Location: $authUrl");
         exit;
@@ -158,16 +169,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simulate_oauth'])) {
     $simRole  = in_array($_POST['sim_role'] ?? '', ['student', 'teacher'], true) ? $_POST['sim_role'] : $requestedRole;
 
     if ($simEmail === '') {
-        $simEmail = ($provider === 'google') ? 'user@gmail.com' : 'user@facebook.com';
+        $simEmail = ($provider === 'google') ? 'user@gmail.com' : 'user@outlook.com';
     }
     if ($simName === '') {
-        $simName = ($provider === 'google') ? 'Google User' : 'Facebook User';
+        $simName = ($provider === 'google') ? 'Google User' : 'Microsoft User';
     }
 
     completeOAuthLogin($simEmail, $simName, $simRole, null, $provider);
 }
 
-$providerDisplay = ($provider === 'google') ? 'Google' : 'Facebook';
+$providerDisplay = ($provider === 'google') ? 'Google' : 'Microsoft';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -182,7 +193,7 @@ $providerDisplay = ($provider === 'google') ? 'Google' : 'Facebook';
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/auth.css?v=9">
+    <link rel="stylesheet" href="assets/css/auth.css?v=10">
     <link rel="stylesheet" href="assets/css/theme-switch.css?v=6">
     <style>
         .oauth-dialog {
@@ -232,8 +243,11 @@ $providerDisplay = ($provider === 'google') ? 'Google' : 'Facebook';
                         <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.28 6.61l3.99 3.15c.95-2.85 3.6-4.96 6.73-4.96z"/>
                     </svg>
                 <?php else: ?>
-                    <svg viewBox="0 0 24 24" width="30" height="30">
-                        <path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    <svg viewBox="0 0 24 24" width="28" height="28">
+                        <rect x="1" y="1" width="10" height="10" fill="#F25022"/>
+                        <rect x="13" y="1" width="10" height="10" fill="#7FBA00"/>
+                        <rect x="1" y="13" width="10" height="10" fill="#00A4EF"/>
+                        <rect x="13" y="13" width="10" height="10" fill="#FFB900"/>
                     </svg>
                 <?php endif; ?>
             </div>

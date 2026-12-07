@@ -14,9 +14,10 @@ return [
         'client_secret' => '', // e.g. 'GOCSPX-xxxxxxxxxxxxxxxxxxxxxxxx'
         'redirect_uri'  => 'http://localhost/WEBPAGE/eduMate/oauth2callback.php',
     ],
-    'facebook' => [
-        'app_id'        => '', // e.g. '123456789012345'
-        'app_secret'    => '', // e.g. 'xxxxxxxxxxxxxxxxxxxxxxxx'
-        'redirect_uri'  => 'http://localhost/WEBPAGE/eduMate/oauth.php?provider=facebook',
+    'microsoft' => [
+        'client_id'     => '', // e.g. 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
+        'client_secret' => '', // e.g. 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+        'tenant'        => 'common', // 'common', 'consumers', 'organizations', or your tenant ID
+        'redirect_uri'  => 'http://localhost/WEBPAGE/eduMate/oauth.php?provider=microsoft',
     ],
 ];
